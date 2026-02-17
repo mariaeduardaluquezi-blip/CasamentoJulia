@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bruno & Júlia</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display&family=Montserrat&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Montserrat', sans-serif;
+  background: #fff6f8;
+  color: #5a4a4a;
+}
+
+header {
+  text-align: center;
+  padding: 40px 20px;
+  background: linear-gradient(to bottom, #f8d7da, #fff6f8);
+}
+
+header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 40px;
+  margin: 0;
+  color: #b76d86;
+}
+
+.contagem {
+  margin-top: 15px;
+  font-weight: bold;
+  color: #a55c74;
+}
+
+section {
+  background: white;
+  margin: 20px;
+  padding: 20px;
+  border-radius: 15px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+}
+
+h2 {
+  font-family: 'Playfair Display', serif;
+  color: #b76d86;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 10px;
+  margin-top: 8px;
+  border-radius: 8px;
+  border: 1px solid #f0cdd4;
+  background: #fffafb;
+}
+
+button {
+  margin-top: 10px;
+  background: #b76d86;
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.item {
+  margin-top: 8px;
+  padding: 8px;
+  background: #fff0f3;
+  border-radius: 8px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.total {
+  margin-top: 10px;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Bruno & Júlia</h1>
+<p>06 de fevereiro de 2027 💍🤍</p>
+<div class="contagem" id="contador"></div>
+</header>
+
+<section>
+<h2>🌸 Checklist</h2>
+<input type="text" id="tarefa" placeholder="Adicionar tarefa...">
+<button onclick="addTarefa()">Adicionar</button>
+<div id="listaTarefas"></div>
+</section>
+
+<section>
+<h2>💰 Orçamento</h2>
+<input type="text" id="itemOrcamento" placeholder="Ex: Buffet">
+<input type="number" id="valorOrcamento" placeholder="Valor">
+<button onclick="addOrcamento()">Adicionar</button>
+<div id="listaOrcamento"></div>
+<div class="total" id="total">Total: R$ 0</div>
+</section>
+
+<section>
+<h2>👥 Convidados</h2>
+<input type="text" id="convidado" placeholder="Nome do convidado">
+<button onclick="addConvidado()">Adicionar</button>
+<div id="listaConvidados"></div>
+</section>
+
+<section>
+<h2>📝 Anotações</h2>
+<textarea id="anotacoes" rows="4"></textarea>
+</section>
+
+<script>
+let total = 0;
+
+// ---------------- CONTAGEM ----------------
+const dataCasamento = new Date("2027-02-06T00:00:00").getTime();
+
+setInterval(function() {
+  const agora = new Date().getTime();
+  const distancia = dataCasamento - agora;
+
+  if (distancia < 0) {
+    document.getElementById("contador").innerHTML = "Hoje é o grande dia 💍🤍";
+    return;
+  }
+
+  const dias = Math.floor(distancia / (1000 * 60 * 60 * 24));
+  const horas = Math.floor((distancia % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  const minutos = Math.floor((distancia % (1000 * 60 * 60)) / (1000 * 60));
+
+  document.getElementById("contador").innerHTML =
+    `Faltam ${dias} dias, ${horas}h e ${minutos}min 💕`;
+}, 1000);
+
+// ---------------- SALVAR ----------------
+function salvarTudo() {
+  localStorage.setItem("tarefas", document.getElementById("listaTarefas").innerHTML);
+  localStorage.setItem("orcamento", document.getElementById("listaOrcamento").innerHTML);
+  localStorage.setItem("total", total);
+  localStorage.setItem("convidados", document.getElementById("listaConvidados").innerHTML);
+  localStorage.setItem("anotacoes", document.getElementById("anotacoes").value);
+}
+
+// ---------------- CHECKLIST ----------------
+function addTarefa() {
+  let tarefa = document.getElementById("tarefa").value;
+  if(tarefa !== "") {
+    let div = document.createElement("div");
+    div.className = "item";
+
+    let checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.onchange = salvarTudo;
+
+    let span = document.createElement("span");
+    span.textContent = tarefa;
+
+    div.appendChild(checkbox);
+    div.appendChild(span);
+
+    document.getElementById("listaTarefas").appendChild(div);
+    document.getElementById("tarefa").value = "";
+    salvarTudo();
+  }
+}
+
+// ---------------- ORÇAMENTO ----------------
+function addOrcamento() {
+  let item = document.getElementById("itemOrcamento").value;
+  let valor = parseFloat(document.getElementById("valorOrcamento").value);
+  
+  if(item !== "" && !isNaN(valor)) {
+    total += valor;
+
+    let div = document.createElement("div");
+    div.className = "item";
+    div.textContent = item + " - R$ " + valor.toFixed(2);
+
+    document.getElementById("listaOrcamento").appendChild(div);
+    document.getElementById("total").textContent = "Total: R$ " + total.toFixed(2);
+
+    document.getElementById("itemOrcamento").value = "";
+    document.getElementById("valorOrcamento").value = "";
+
+    salvarTudo();
+  }
+}
+
+// ---------------- CONVIDADOS ----------------
+function addConvidado() {
+  let nome = document.getElementById("convidado").value;
+  if(nome !== "") {
+    let div = document.createElement("div");
+    div.className = "item";
+    div.textContent = nome;
+
+    document.getElementById("listaConvidados").appendChild(div);
+    document.getElementById("convidado").value = "";
+
+    salvarTudo();
+  }
+}
+
+// ---------------- CARREGAR ----------------
+window.onload = function() {
+  document.getElementById("listaTarefas").innerHTML = localStorage.getItem("tarefas") || "";
+  document.getElementById("listaOrcamento").innerHTML = localStorage.getItem("orcamento") || "";
+  document.getElementById("listaConvidados").innerHTML = localStorage.getItem("convidados") || "";
+  document.getElementById("anotacoes").value = localStorage.getItem("anotacoes") || "";
+
+  total = parseFloat(localStorage.getItem("total")) || 0;
+  document.getElementById("total").textContent = "Total: R$ " + total.toFixed(2);
+
+  document.getElementById("anotacoes").addEventListener("input", salvarTudo);
+}
+</script>
+
+</body>
+</html>
